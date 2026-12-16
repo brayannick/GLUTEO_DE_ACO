@@ -20,8 +20,15 @@ export async function POST(request: NextRequest) {
     });
 
     if (error) {
+      // Retornar mensagem de erro real do Supabase para debug
+      const errorMessage = error.message.includes('Email not confirmed')
+        ? 'E-mail não confirmado. Verifique sua caixa de entrada ou desative "Enable Email Confirmations" no Supabase Auth.'
+        : error.message.includes('Invalid login credentials')
+        ? 'Credenciais inválidas. Verifique seu e-mail e senha.'
+        : error.message;
+
       return NextResponse.json(
-        { error: 'Credenciais inválidas. Verifique seu e-mail e senha.' },
+        { error: errorMessage },
         { status: 401 }
       );
     }

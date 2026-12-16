@@ -62,6 +62,7 @@ export default function CadastroPage() {
       // Verificar se precisa confirmar e-mail
       if (data.session === null) {
         addToast('Conta criada! Verifique seu e-mail para confirmar a conta.', 'success');
+        addToast('Dica: No Supabase Auth, desative "Enable Email Confirmations" para login direto.', 'info');
       } else {
         addToast('Conta criada com sucesso!', 'success');
         router.push(redirectTo);
