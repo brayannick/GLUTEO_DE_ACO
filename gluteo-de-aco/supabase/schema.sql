@@ -494,10 +494,10 @@ RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
+SET row_security = off
 AS $$
 BEGIN
-  -- Desabilitar RLS temporariamente para esta função (bypass para trigger)
-  -- SECURITY DEFINER + row_security = off permite inserir independentemente de policies
+  -- SECURITY DEFINER + SET row_security = off garante bypass total do RLS
   INSERT INTO public.profiles (id, full_name, role)
   VALUES (
     NEW.id,
@@ -520,7 +520,7 @@ CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE FUNCTION handle_new_user();
 
--- Policy de INSERT corrigida: permite quando auth.uid() IS NULL (trigger/system) OU quando é o próprio usuário
+-- Policy de INSERT: permite quando auth.uid() IS NULL (trigger/system) OU quando é o próprio usuário
 DROP POLICY IF EXISTS "Users can insert own profile" ON profiles;
 CREATE POLICY "Users can insert own profile"
   ON profiles FOR INSERT
