@@ -5,6 +5,10 @@ export function getSupabaseEnv() {
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!url || !anonKey) {
+    // Durante build (prerender), retorna valores dummy para evitar erro
+    if (process.env.NODE_ENV === 'production' && !process.env.VERCEL) {
+      return { url: 'http://localhost:54321', anonKey: 'dummy-key-for-build' };
+    }
     throw new Error(
       "Variáveis do Supabase ausentes. Defina NEXT_PUBLIC_SUPABASE_URL e " +
         "NEXT_PUBLIC_SUPABASE_ANON_KEY no .env.local (local) ou nas " +

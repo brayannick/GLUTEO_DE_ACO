@@ -1,25 +1,102 @@
 @import "tailwindcss";
 
-/* Tokens provisórios: a identidade visual será aplicada na Fase 5. */
+/* ============================================================================
+   DESAFIO GLÚTEO DE AÇO — EDIÇÃO 02
+   Design Tokens (baseados na identidade visual)
+   ============================================================================ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Cores principais */
+  --color-canvas: #080C10;        /* Fundo principal */
+  --color-surface: #101820;       /* Superfície de cards/containers */
+  --color-border: #141C24;        /* Bordas sutis */
+  --color-primary: #50E0F0;       /* Ciano - botões de ação, destaques, abas ativas */
+  --color-success: #50D888;       /* Verde - sucesso, conclusão, Finalizar desafio */
+  --color-alert: #F87078;         /* Vermelho - alerta, erro, cancelamento, redução */
+  --color-text-primary: #FFFFFF;  /* Texto principal */
+  --color-text-secondary: #94A3B8; /* Texto secundário / rótulos */
+
+  /* Mapeamento para Tailwind v4 */
+  --background: var(--color-canvas);
+  --foreground: var(--color-text-primary);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-canvas: var(--color-canvas);
+  --color-surface: var(--color-surface);
+  --color-border: var(--color-border);
+  --color-primary: var(--color-primary);
+  --color-success: var(--color-success);
+  --color-alert: var(--color-alert);
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Reset e base */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--color-canvas);
+  color: var(--color-text-primary);
+  min-height: 100vh;
+}
+
+/* Scrollbar personalizada */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-canvas);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-secondary);
+}
+
+/* Utilitários de foco acessível */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Animações */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.2s ease-out;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.3s ease-out;
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 1.5s ease-in-out infinite;
 }
