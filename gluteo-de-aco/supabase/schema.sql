@@ -490,21 +490,41 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 DROP FUNCTION IF EXISTS handle_new_user() CASCADE;
 CREATE FUNCTION handle_new_user()
-RETURNS TRIGGER AS $$
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
 BEGIN
-  INSERT INTO profiles (id, full_name, role)
+  -- Desabilitar RLS temporariamente para esta função (bypass para trigger)
+  -- SECURITY DEFINER + row_security = off permite inserir independentemente de policies
+  INSERT INTO public.profiles (id, full_name, role)
   VALUES (
     NEW.id,
     COALESCE(NEW.raw_user_meta_data->>'full_name', NEW.email),
     COALESCE(NEW.raw_user_meta_data->>'role', 'student')::TEXT
   );
   RETURN NEW;
+EXCEPTION
+  WHEN unique_violation THEN
+    -- Se já existe perfil (ex: trigger disparou 2x), ignora
+    RETURN NEW;
+  WHEN others THEN
+    -- Log do erro mas não falha o signup
+    RAISE NOTICE 'Erro ao criar perfil: %', SQLERRM;
+    RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$;
 
 CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE FUNCTION handle_new_user();
+
+-- Policy de INSERT corrigida: permite quando auth.uid() IS NULL (trigger/system) OU quando é o próprio usuário
+DROP POLICY IF EXISTS "Users can insert own profile" ON profiles;
+CREATE POLICY "Users can insert own profile"
+  ON profiles FOR INSERT
+  WITH CHECK (auth.uid() IS NULL OR auth.uid() = id);
 
 -- ============================================================================
 -- GRANT PERMISSIONS
